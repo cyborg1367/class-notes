@@ -267,7 +267,7 @@ test('Local preview stays on its own route and contains only synthetic content',
   assert.ok(document.querySelector('.reader-sample'));
 });
 
-test('All four routes share one resource card and progress; neighbors stop at the edges of the course', async t => {
+test('Lesson routes share one resource card and progress; neighbors stop at the edges of the course', async t => {
   const course = JSON.parse(fs.readFileSync('web/assets/catalog.json', 'utf8'))[0];
   const lessons = course.lessons;
   for (const [index, lesson] of lessons.entries()) {
@@ -288,12 +288,19 @@ test('All four routes share one resource card and progress; neighbors stop at th
     assert.equal(previous?.href, index ? base + lessons[index - 1].id + '/' : undefined);
     assert.equal(next?.href, index + 1 < lessons.length ? base + lessons[index + 1].id + '/' : undefined);
     assert.equal($('[data-lesson-resources]').id, 'resources');
-    assert.equal($('[data-lesson-resources] .button-forest').href, base + 'quiz/' + lesson.id + '/');
-    assert.equal($('[data-lesson-resources] .reader-resource-actions').children.length, 3);
+
+    // Quiz links and notebooks are optional lesson resources. A lesson may publish
+    // with its PDF before its separate quiz or notebook has been authored.
+    const quizLink = $('[data-lesson-resources] .button-forest');
+    assert.equal(quizLink?.href, lesson.quiz_version ? base + 'quiz/' + lesson.id + '/' : undefined);
+    const expectedResources = Number(Boolean(lesson.quiz_version)) +
+      Number(Boolean(payload.pdf_path)) + Number(Boolean(lesson.notebook));
+    assert.equal($('[data-lesson-resources] .reader-resource-actions').children.length, expectedResources);
+
     assert.ok($('.reader-sidebar progress'));
     assert.ok($('.reader-mobile-outline progress'));
     assert.equal($('.adjacent-lessons,.lesson-resources'), null);
-    assert.match($('.reader-rail-list a[href="#resources"]').textContent, /منابع و تمرین/);
+    assert.match($('.reader-rail-list a[href="#resources"]').textContent, /منابع/);
     assert.equal($('.reader-rail-list a[href="#resources"] .rail-num').textContent, '03');
     dispose();
   }

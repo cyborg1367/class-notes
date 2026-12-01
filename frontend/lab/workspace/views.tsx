@@ -11,6 +11,7 @@ type Channel<T> = { subscribe(listener: () => void): () => void; get(): T };
 export type WorkspaceChannels = {
   controls: Channel<WorkspaceControls>;
   output: Channel<string>;
+  plot: Channel<string | null>;
   save: Channel<{ message: string; attention: boolean }>;
 };
 
@@ -98,14 +99,15 @@ function ConsoleOutput({ output }: { output: WorkspaceChannels['output'] }) {
     }}>{value}</pre>;
 }
 
-function LabConsole({ actions, controls, output, allowCommand, mode, toggleConsole, toggleConsoleFocus }: {
-  actions: WorkspaceActions; controls: WorkspaceChannels['controls']; output: WorkspaceChannels['output']; allowCommand: boolean;
+function LabConsole({ actions, controls, output, plot, allowCommand, mode, toggleConsole, toggleConsoleFocus }: {
+  actions: WorkspaceActions; controls: WorkspaceChannels['controls']; output: WorkspaceChannels['output']; plot: WorkspaceChannels['plot']; allowCommand: boolean;
   mode: LayoutState['consoleMode']; toggleConsole(): void; toggleConsoleFocus(): void;
 }) {
   const collapsed=mode==='collapsed', focused=mode==='focus';
   const consoleLabel=collapsed?'نمایش خروجی':'جمع کردن خروجی';
   const focusLabel=focused?'بازگرداندن اندازهٔ خروجی':'بزرگ‌کردن خروجی';
   const state = useSyncExternalStore(controls.subscribe, controls.get);
+  const figure = useSyncExternalStore(plot.subscribe, plot.get);
   const [open,setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -147,6 +149,10 @@ function LabConsole({ actions, controls, output, allowCommand, mode, toggleConso
     </div>
     <div className="lab-console-body" data-console-body="" id="lab-console-body" hidden={collapsed}>
       <ConsoleOutput output={output} />
+      {figure && <figure className="lab-mpl-figure" data-matplotlib-figure="">
+        <figcaption>نمودار تولیدشده با کد Python شما</figcaption>
+        <img src={'data:image/png;base64,'+figure} alt="نمودار Matplotlib تولیدشده توسط دانشجو" />
+      </figure>}
       <form className="lab-console-form" id="lab-repl-form" dir="ltr" hidden={!open}
         onSubmit={event => { event.preventDefault();actions.command(); }}
         onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault();event.stopPropagation();closeCommand(); } }}>
@@ -185,7 +191,7 @@ export function Workspace({ options, actions, channels, layout }: {
       <div className="lab-resizer" data-resizer="" role="separator" aria-label="تغییر اندازهٔ ویرایشگر و خروجی"
         aria-orientation="horizontal" aria-controls="lab-editor-region lab-console-body"
         title="برای تغییر اندازه بکش؛ یا از کلیدهای بالا و پایین استفاده کن" {...splitter.handle}><span aria-hidden="true" /></div>
-      <LabConsole actions={actions} controls={channels.controls} output={channels.output} allowCommand={options.mode !== 'readonly-preview'}
+      <LabConsole actions={actions} controls={channels.controls} output={channels.output} plot={channels.plot} allowCommand={options.mode !== 'readonly-preview'}
         mode={state.consoleMode} toggleConsole={layout.toggleConsole} toggleConsoleFocus={layout.toggleConsoleFocus} />
     </div>
     <RuntimeStatus controls={channels.controls} />

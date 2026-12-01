@@ -58,7 +58,7 @@ function m({ options: e, storyOpen: t }) {
 							href: r.lesson,
 							children: "یادگیری"
 						}),
-						/* @__PURE__ */ (0, p.jsx)("a", {
+						r.quiz && /* @__PURE__ */ (0, p.jsx)("a", {
 							href: r.quiz,
 							children: "تمرین‌ها"
 						}),

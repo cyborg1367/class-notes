@@ -280,6 +280,76 @@
         "hero_kind": null,
         "quiz_version": 2,
         "notebook": "cross-validation/cross-validation-explained.ipynb"
+      },
+      {
+        "id": "machine-learning/linear-regression",
+        "slug": "linear-regression",
+        "title": "از چند نقطه تا بهترین خط",
+        "subtitle": "مقدمه‌ای بر رگرسیون خطی؛ از شیب و عرض از مبدأ تا MSE",
+        "number": "06",
+        "description": "با مثال قیمت خانه، باقیمانده‌ها و میانگین مربع خطا را از محاسبهٔ دستی تا مقایسهٔ چند مدل دنبال می‌کنیم.",
+        "tags": [
+          "Linear Regression",
+          "Residual",
+          "MSE"
+        ],
+        "hero_kind": null,
+        "lab": {
+          "mission": "linear-regression-v1",
+          "title": "یک خط، پنج خانه",
+          "path": "lab/machine-learning/linear-regression/",
+          "model": "coding-lab-linear-regression.mjs",
+          "bridge": "در یادداشت ششم، معادلهٔ خط، باقیمانده‌ها و MSE را شناختیم. اینجا همان محاسبات را با Python می‌نویسیم و خودمان نمودار خطا را رسم می‌کنیم."
+        },
+        "lab_steps": [
+          {
+            "id": "predict-prices",
+            "title": "با معادلهٔ خط قیمت را پیش‌بینی کن"
+          },
+          {
+            "id": "residuals",
+            "title": "اختلاف پیش‌بینی و واقعیت را محاسبه کن"
+          },
+          {
+            "id": "mse",
+            "title": "خطاها را به یک معیار عددی تبدیل کن"
+          },
+          {
+            "id": "compare-models",
+            "title": "سه خط را با یک معیار مقایسه کن"
+          },
+          {
+            "id": "slope-search",
+            "title": "شیب‌های مختلف را بررسی کن"
+          },
+          {
+            "id": "plot-mse",
+            "title": "خودت نمودار MSE را با Matplotlib رسم کن"
+          }
+        ],
+        "practice_skills": [
+          {
+            "task": "predict-prices",
+            "label": "مدل خطی"
+          },
+          {
+            "task": "residuals",
+            "label": "باقیمانده‌ها"
+          },
+          {
+            "task": "mse",
+            "label": "محاسبه MSE"
+          },
+          {
+            "task": "slope-search",
+            "label": "جست‌وجوی شیب"
+          },
+          {
+            "task": "plot-mse",
+            "label": "Matplotlib"
+          }
+        ],
+        "dashboard_art": "evaluation"
       }
     ],
     "home_description": "از فهم داده تا ساختن و ارزیابی مدل"

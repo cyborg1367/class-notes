@@ -38,8 +38,10 @@ export const LessonResources = memo(function LessonResources({ info, href, data,
   const download = (path: string, label: string) =>
     <PrivateDownload path={path} label={label} className="button-outline" files={files} preview={preview} />;
   return <section className="portal-quiz-link reader-resources" id={data.id} aria-label="منابع و تمرین این یادداشت" data-lesson-resources="">
-    <h2>منابع و تمرین این یادداشت</h2>
-    <p>برای مرور یا شرکت در آزمون، از این بخش شروع کن. فایل‌ها برای مطالعه و اجرای مثال‌ها در دسترس‌اند.</p>
+    <h2>{info.quiz_version ? 'منابع و تمرین این یادداشت' : 'منابع این یادداشت'}</h2>
+    <p>{info.quiz_version
+      ? 'برای مرور یا شرکت در آزمون، از این بخش شروع کن. فایل‌ها برای مطالعه و اجرای مثال‌ها در دسترس‌اند.'
+      : 'فایل‌های تکمیلی این یادداشت برای مطالعه و مرور در دسترس‌اند.'}</p>
     <div className="reader-resource-actions">
       {info.quiz_version && <a className="button-forest" href={href('quiz/' + info.id + '/')}>تمرین و آزمون این یادداشت ←</a>}
       {data.pdf && download(data.pdf, 'دریافت PDF ↓')}

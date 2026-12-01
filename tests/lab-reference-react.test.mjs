@@ -6,6 +6,8 @@ import { evaluateBuiltModule,evaluateClassicAsset } from './helpers/built-module
 
 const labs=JSON.parse(fs.readFileSync('dist/assets/catalog.json','utf8')).flatMap(course=>course.lessons).filter(note=>note.lab);
 const base='https://class.test/class-notes/';
+const thresholdNote = labs.find(note => note.lab.mission === 'threshold-knn-v1');
+assert.ok(thresholdNote, 'The threshold mission must be in the catalog');
 function browser(t,html,url) {
   const dom=new JSDOM('<!doctype html><html lang="fa" dir="rtl"><head><script data-site-ui src="'+base+
     'assets/site-shell.js"></script></head><body>'+html+'</body></html>',{url,runScripts:'outside-only',pretendToBeVisual:true});
@@ -111,7 +113,7 @@ function controlledPreviewWorker() {
 
 test('The real threshold chart stays in the data tab when the learner has opened the guide',async t=>{
   const {Worker,runs}=controlledPreviewWorker();
-  const {$,tab,window}=await fixture(t,labs.at(-1),{active:4,worker:Worker});
+  const {$,tab,window}=await fixture(t,thresholdNote,{active:4,worker:Worker});
   $('[data-run]').click();
   await wait(()=>runs.length===1);
   tab('guide');
@@ -133,7 +135,7 @@ test('The real threshold chart stays in the data tab when the learner has opened
 
 test('A second Python run with no chart cannot leave the previous threshold result on screen',async t=>{
   const {Worker,runs}=controlledPreviewWorker();
-  const {$}=await fixture(t,labs.at(-1),{active:4,worker:Worker});
+  const {$}=await fixture(t,thresholdNote,{active:4,worker:Worker});
   $('[data-run]').click();
   await wait(()=>runs.length===1);
   runs[0]();
@@ -149,7 +151,7 @@ test('A second Python run with no chart cannot leave the previous threshold resu
 
 test('A chart arriving during keyboard navigation does not hide the focused mission panel',async t=>{
   const {Worker,runs}=controlledPreviewWorker();
-  const {$,doc}=await fixture(t,labs.at(-1),{active:4,worker:Worker});
+  const {$,doc}=await fixture(t,thresholdNote,{active:4,worker:Worker});
   $('[data-run]').click();
   await wait(()=>runs.length===1);
   const title=$('#lab-task-title');
@@ -164,12 +166,12 @@ test('Late previews are discarded after stage changes; authored prose never moun
   const {dom,$}=browser(t,'<main><div data-react-lab-dataset></div><div data-react-lab-guide></div></main>',base);
   const {loadLabMission}=await evaluateBuiltModule(dom,'site-shell.js');
   const {mountLabReference}=await loadLabMission();
-  const model=await evaluateBuiltModule(dom,labs.at(-1).lab.model);
+  const model=await evaluateBuiltModule(dom,thresholdNote.lab.model);
   let loaded, attempts=0;
   const delayed=new Promise(resolve=>{loaded=resolve;});
   const ui=mountLabReference($('main'),{
     dataset:model.dataset,meta:{...model.meta,dataIntro:'<p onclick="doBad()"><code dir="ltr" style="color:red">X[0]</code><img src=x onerror="doBad()"><script>doBad()</script></p>'},
-    bootstrap:model.bootstrap,lessonURL:base+labs.at(-1).id+'/',
+    bootstrap:model.bootstrap,lessonURL:base+thresholdNote.id+'/',
     loadPreview:()=>{attempts++;if(attempts===1)throw Error('Download failed');return delayed;},
   });
   t.after(()=>ui.dispose());

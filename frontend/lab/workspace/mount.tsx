@@ -24,8 +24,9 @@ export function mountLabWorkspace(host: HTMLElement, options: WorkspaceOptions, 
   const controls = channel<WorkspaceControls>({ busy:false,running:false,hasWorker:false,canConsole:false,canImport:false,
     canLoad:true,message:'',error:false });
   const output = channel('');
+  const plot = channel<string | null>(null);
   const save = channel({ message:'',attention:false });
-  const channels: WorkspaceChannels = { controls,output,save };
+  const channels: WorkspaceChannels = { controls,output,plot,save };
   const root = createRoot(host,{identifierPrefix:'lab-workspace-'});
   // The runtime binds to the committed editor and output slots at startup.
   flushSync(() => root.render(<Workspace options={options} actions={actions} channels={channels} layout={layout} />));
@@ -39,7 +40,10 @@ export function mountLabWorkspace(host: HTMLElement, options: WorkspaceOptions, 
       if (previous.message !== message || previous.attention !== attention) save.set({message,attention});
     },
     getOutput: output.get,
-    clearOutput() { output.set(''); },
+    clearOutput() { output.set('');plot.set(null); },
+    setPlot(encoded: string | null) {
+      plot.set(typeof encoded==='string' && encoded.length>=64 && encoded.length<=410000 && encoded.length%4===0 && /^iVBORw0KGgoAAAANSUhEUg[A-Za-z0-9+/]*={0,2}$/.test(encoded) ? encoded : null);
+    },
     appendOutput(text: string) {
       const before = output.get();
       if (before.length < 16000) output.set(before + String(text ?? '').slice(0,16000-before.length));

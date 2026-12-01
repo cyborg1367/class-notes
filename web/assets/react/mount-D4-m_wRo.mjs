@@ -253,13 +253,13 @@ function h({ output: e }) {
 		children: t
 	});
 }
-function g({ actions: e, controls: t, output: n, allowCommand: r, mode: i, toggleConsole: a, toggleConsoleFocus: o }) {
-	let s = i === "collapsed", l = i === "focus", p = s ? "نمایش خروجی" : "جمع کردن خروجی", m = l ? "بازگرداندن اندازهٔ خروجی" : "بزرگ‌کردن خروجی", g = (0, c.useSyncExternalStore)(t.subscribe, t.get), [_, v] = (0, c.useState)(!1), y = (0, c.useRef)(null), b = (0, c.useRef)(null), x = (0, c.useRef)(!1);
+function g({ actions: e, controls: t, output: n, plot: r, allowCommand: i, mode: a, toggleConsole: o, toggleConsoleFocus: s }) {
+	let l = a === "collapsed", p = a === "focus", m = l ? "نمایش خروجی" : "جمع کردن خروجی", g = p ? "بازگرداندن اندازهٔ خروجی" : "بزرگ‌کردن خروجی", _ = (0, c.useSyncExternalStore)(t.subscribe, t.get), v = (0, c.useSyncExternalStore)(r.subscribe, r.get), [y, b] = (0, c.useState)(!1), x = (0, c.useRef)(null), S = (0, c.useRef)(null), C = (0, c.useRef)(!1);
 	(0, c.useLayoutEffect)(() => {
-		_ && x.current && (g.canConsole && b.current?.focus({ preventScroll: !0 }), x.current = !1);
-	}, [_, g.canConsole]);
-	function S() {
-		v(!1), y.current?.focus({ preventScroll: !0 });
+		y && C.current && (_.canConsole && S.current?.focus({ preventScroll: !0 }), C.current = !1);
+	}, [y, _.canConsole]);
+	function w() {
+		b(!1), x.current?.focus({ preventScroll: !0 });
 	}
 	return /* @__PURE__ */ (0, u.jsxs)("section", {
 		className: "lab-console",
@@ -276,17 +276,17 @@ function g({ actions: e, controls: t, output: n, allowCommand: r, mode: i, toggl
 				className: "lab-console-actions",
 				children: [
 					/* @__PURE__ */ (0, u.jsx)("button", {
-						ref: y,
+						ref: x,
 						"data-repl-toggle": "",
 						className: "lab-repl-toggle",
 						type: "button",
 						"aria-label": "دستور تک‌خطی Python",
 						title: "دستور تک‌خطی Python",
-						"aria-expanded": _,
+						"aria-expanded": y,
 						"aria-controls": "lab-repl-form",
-						hidden: !r,
+						hidden: !i,
 						onClick: () => {
-							_ || (x.current = !0), v(!_);
+							y || (C.current = !0), b(!y);
 						},
 						children: /* @__PURE__ */ (0, u.jsx)("svg", {
 							viewBox: "0 0 20 20",
@@ -314,11 +314,11 @@ function g({ actions: e, controls: t, output: n, allowCommand: r, mode: i, toggl
 						"data-console-toggle": "",
 						className: "lab-console-toggle",
 						type: "button",
-						"aria-expanded": !s,
+						"aria-expanded": !l,
 						"aria-controls": "lab-console-body",
-						"aria-label": p,
-						title: p,
-						onClick: a,
+						"aria-label": m,
+						title: m,
+						onClick: o,
 						children: /* @__PURE__ */ (0, u.jsx)("svg", {
 							viewBox: "0 0 20 20",
 							"aria-hidden": "true",
@@ -329,10 +329,10 @@ function g({ actions: e, controls: t, output: n, allowCommand: r, mode: i, toggl
 						"data-output-focus": "",
 						className: "lab-output-focus",
 						type: "button",
-						"aria-pressed": l,
-						"aria-label": m,
-						title: m,
-						onClick: o,
+						"aria-pressed": p,
+						"aria-label": g,
+						title: g,
+						onClick: s,
 						children: /* @__PURE__ */ (0, u.jsx)(f, {})
 					})
 				]
@@ -341,44 +341,55 @@ function g({ actions: e, controls: t, output: n, allowCommand: r, mode: i, toggl
 			className: "lab-console-body",
 			"data-console-body": "",
 			id: "lab-console-body",
-			hidden: s,
-			children: [/* @__PURE__ */ (0, u.jsx)(h, { output: n }), /* @__PURE__ */ (0, u.jsxs)("form", {
-				className: "lab-console-form",
-				id: "lab-repl-form",
-				dir: "ltr",
-				hidden: !_,
-				onSubmit: (t) => {
-					t.preventDefault(), e.command();
-				},
-				onKeyDown: (e) => {
-					e.key === "Escape" && (e.preventDefault(), e.stopPropagation(), S());
-				},
-				children: [
-					/* @__PURE__ */ (0, u.jsx)("label", {
-						htmlFor: "lab-command",
-						"aria-hidden": "true",
-						children: ">>>"
-					}),
-					/* @__PURE__ */ (0, u.jsx)("input", {
-						ref: b,
-						id: "lab-command",
-						"aria-label": "دستور تک‌خطی Python",
-						placeholder: "X.shape",
-						dir: "ltr",
-						lang: "en",
-						autoComplete: "off",
-						spellCheck: !1,
-						maxLength: 2e3,
-						disabled: !g.canConsole
-					}),
-					/* @__PURE__ */ (0, u.jsx)("button", {
-						type: "submit",
-						dir: "rtl",
-						disabled: !g.canConsole,
-						children: "اجرا"
-					})
-				]
-			})]
+			hidden: l,
+			children: [
+				/* @__PURE__ */ (0, u.jsx)(h, { output: n }),
+				v && /* @__PURE__ */ (0, u.jsxs)("figure", {
+					className: "lab-mpl-figure",
+					"data-matplotlib-figure": "",
+					children: [/* @__PURE__ */ (0, u.jsx)("figcaption", { children: "نمودار تولیدشده با کد Python شما" }), /* @__PURE__ */ (0, u.jsx)("img", {
+						src: "data:image/png;base64," + v,
+						alt: "نمودار Matplotlib تولیدشده توسط دانشجو"
+					})]
+				}),
+				/* @__PURE__ */ (0, u.jsxs)("form", {
+					className: "lab-console-form",
+					id: "lab-repl-form",
+					dir: "ltr",
+					hidden: !y,
+					onSubmit: (t) => {
+						t.preventDefault(), e.command();
+					},
+					onKeyDown: (e) => {
+						e.key === "Escape" && (e.preventDefault(), e.stopPropagation(), w());
+					},
+					children: [
+						/* @__PURE__ */ (0, u.jsx)("label", {
+							htmlFor: "lab-command",
+							"aria-hidden": "true",
+							children: ">>>"
+						}),
+						/* @__PURE__ */ (0, u.jsx)("input", {
+							ref: S,
+							id: "lab-command",
+							"aria-label": "دستور تک‌خطی Python",
+							placeholder: "X.shape",
+							dir: "ltr",
+							lang: "en",
+							autoComplete: "off",
+							spellCheck: !1,
+							maxLength: 2e3,
+							disabled: !_.canConsole
+						}),
+						/* @__PURE__ */ (0, u.jsx)("button", {
+							type: "submit",
+							dir: "rtl",
+							disabled: !_.canConsole,
+							children: "اجرا"
+						})
+					]
+				})
+			]
 		})]
 	});
 }
@@ -439,6 +450,7 @@ function v({ options: e, actions: t, channels: n, layout: r }) {
 					actions: t,
 					controls: n.controls,
 					output: n.output,
+					plot: n.plot,
 					allowCommand: e.mode !== "readonly-preview",
 					mode: i.consoleMode,
 					toggleConsole: r.toggleConsole,
@@ -478,18 +490,19 @@ function b(e, t, n, r) {
 		canLoad: !0,
 		message: "",
 		error: !1
-	}), a = y(""), o = y({
+	}), a = y(""), o = y(null), c = y({
 		message: "",
 		attention: !1
-	}), c = {
+	}), d = {
 		controls: i,
 		output: a,
-		save: o
-	}, d = (0, s.createRoot)(e, { identifierPrefix: "lab-workspace-" });
-	return (0, l.flushSync)(() => d.render(/* @__PURE__ */ (0, u.jsx)(v, {
+		plot: o,
+		save: c
+	}, f = (0, s.createRoot)(e, { identifierPrefix: "lab-workspace-" });
+	return (0, l.flushSync)(() => f.render(/* @__PURE__ */ (0, u.jsx)(v, {
 		options: t,
 		actions: n,
-		channels: c,
+		channels: d,
 		layout: r
 	}))), {
 		setControls(e) {
@@ -497,22 +510,25 @@ function b(e, t, n, r) {
 			Object.keys(e).some((n) => e[n] !== t[n]) && i.set(e);
 		},
 		setSave(e, t) {
-			let n = o.get();
-			(n.message !== e || n.attention !== t) && o.set({
+			let n = c.get();
+			(n.message !== e || n.attention !== t) && c.set({
 				message: e,
 				attention: t
 			});
 		},
 		getOutput: a.get,
 		clearOutput() {
-			a.set("");
+			a.set(""), o.set(null);
+		},
+		setPlot(e) {
+			o.set(typeof e == "string" && e.length >= 64 && e.length <= 41e4 && e.length % 4 == 0 && /^iVBORw0KGgoAAAANSUhEUg[A-Za-z0-9+/]*={0,2}$/.test(e) ? e : null);
 		},
 		appendOutput(e) {
 			let t = a.get();
 			t.length < 16e3 && a.set(t + String(e ?? "").slice(0, 16e3 - t.length));
 		},
 		dispose() {
-			d.unmount();
+			f.unmount();
 		}
 	};
 }

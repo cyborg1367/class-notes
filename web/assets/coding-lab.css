@@ -1034,3 +1034,9 @@ body.lab-notebook-ready .portal-main{padding:0;}
   .lab-open-notebook [data-react-lab-tutor] :is(textarea,input,summary,button,.lab-tutor-transcript):focus-visible { outline-color: Highlight; }
 }
 /* react-lab-tutor:end */
+
+/* Learner-authored Matplotlib output, rendered in the same console pane. */
+.lab-mpl-figure{box-sizing:border-box;margin:12px 16px 18px;padding:12px;background:#fffdf5;border:1px solid #c1bda7;border-radius:8px;max-width:calc(100% - 32px);direction:rtl}
+.lab-mpl-figure figcaption{font-family:Vazirmatn,sans-serif;font-size:13px;font-weight:600;color:#21665d;margin-bottom:8px}
+.lab-mpl-figure img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;background:white}
+@media(max-width:640px){.lab-mpl-figure{margin:8px;padding:9px;max-width:calc(100% - 16px)}}

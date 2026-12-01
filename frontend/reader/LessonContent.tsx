@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { Attributes, ContentNode } from './content-model';
 import { CopyCode } from './ReaderControls';
 import styles from './LessonContent.module.css';
+import widgetStyles from './LinearRegressionWidgets.module.css';
 
 function props(attrs: Attributes): Record<string, unknown> {
   const result: Record<string, unknown> = {};
@@ -61,7 +62,13 @@ function LessonCallout({ block }: { block: Extract<ContentNode, { kind: 'element
   return createElement(block.tag, { ...props(block.attrs), className: classes(block.attrs.class, styles.callout), 'data-lesson-block': 'callout' }, <Nodes nodes={block.children} />);
 }
 function LessonIsland({ block }: { block: Extract<ContentNode, { kind: 'island' }> }) {
-  return createElement(block.tag, { ...props(block.attrs), 'data-lesson-island': '', ...(['input'].includes(block.tag) ? {} : { dangerouslySetInnerHTML: { __html: block.html } }) });
+  const isLinearRegressionWidget = block.attrs.class?.split(/\s+/).includes('linear-regression-widget');
+  return createElement(block.tag, {
+    ...props(block.attrs),
+    ...(isLinearRegressionWidget ? { className: classes(block.attrs.class, widgetStyles.widget) } : {}),
+    'data-lesson-island': '',
+    ...(['input'].includes(block.tag) ? {} : { dangerouslySetInnerHTML: { __html: block.html } }),
+  });
 }
 function RenderNode({ node }: { node: ContentNode }): ReactNode {
   if (node.kind === 'text') return node.text;

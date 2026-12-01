@@ -6,6 +6,8 @@ import { evaluateBuiltModule, evaluateClassicAsset } from './helpers/built-modul
 
 const catalog = JSON.parse(fs.readFileSync('web/assets/catalog.json', 'utf8'));
 const [course] = catalog, [first, second] = course.lessons;
+const expectedLabCount = course.lessons.filter(lesson => lesson.lab).length;
+const expectedTotalXP = expectedLabCount * 300;
 const user = { id: 'student-a', user_metadata: { full_name: 'دانشجو الف' } };
 const active = [{ course_id: course.id, status: 'active' }];
 const snapshot = (lesson, done = 0, xp = 0) => ({
@@ -93,7 +95,7 @@ test('The compiled dashboard preserves trusted progress, real quiz links and boo
   assert.ok(result.querySelector('details').open);
   assert.equal(result.querySelector('a.button-outline').href,
     'http://class.test/class-notes/quiz/' + first.id + '/?attempt=record%2BA');
-  assert.match(document.querySelector('.dash-xp strong').textContent, /90 \/ 1200 XP/);
+  assert.match(document.querySelector('.dash-xp strong').textContent, new RegExp('90 / ' + expectedTotalXP + ' XP'));
   assert.match(document.querySelector('.dash-next-step').textContent, new RegExp(first.lab_steps[3].title));
   assert.equal(document.querySelector('.dash-primary').href, 'http://class.test/class-notes/' + first.lab.path);
   assert.equal(document.querySelectorAll('.dash-milestones [data-done="true"]').length, 3);
@@ -178,7 +180,7 @@ test('Partial fallback failures stay unknown and retry only reads progress; stal
   assert.match(document.querySelector('[data-dashboard-lesson="' + second.id + '"]').textContent, /دریافت نشد/);
   retry = true;
   document.querySelector('[data-dashboard-retry]').click();
-  await settle(() => requests.filter(({ name }) => name === 'classroom_lab_state').length === 8);
+  await settle(() => requests.filter(({ name }) => name === 'classroom_lab_state').length === 2 * expectedLabCount);
   auth(null);
   assert.equal(document.querySelector('.dash-xp,[data-dashboard-lesson]'), null);
   late.resolve({ data: labs[first.lab.mission].value, error: null });
@@ -203,6 +205,6 @@ test('Retry refreshes a partial bootstrap instead of replaying its old failed sn
   document.querySelector('.dash-xp [data-dashboard-retry]').click();
   await settle(() => document.querySelector('.dash-xp progress'));
   assert.equal(bootstrapCount, 2);
-  assert.match(document.querySelector('.dash-xp strong').textContent, /90 \/ 1200 XP/);
+  assert.match(document.querySelector('.dash-xp strong').textContent, new RegExp('90 / ' + expectedTotalXP + ' XP'));
   assert.ok(!requests.some(({ name }) => name === 'classroom_lab_state'));
 });
