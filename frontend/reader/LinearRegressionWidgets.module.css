@@ -1,0 +1,285 @@
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget {
+  --lr-paper: #fffdf6;
+  margin-block: 28px 32px;
+  padding: 20px;
+  border: 1px solid var(--line-strong);
+  border-inline-start: 3px solid var(--teal);
+  background: #faf8ef;
+  color: var(--ink-soft);
+  min-width: 0;
+  direction: rtl;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__header) {
+  margin-block-end: 18px;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__kicker) {
+  margin: 0 0 5px;
+  color: var(--teal-deep);
+  font-size: 12px;
+  font-weight: 700;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__header h3) {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font: 700 19px/1.8 var(--font-body);
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__header p:last-child) {
+  margin: 0;
+  font-size: 14px;
+  line-height: 2;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__presets) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 16px;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--white);
+  color: var(--ink-soft);
+  font: 600 12px/1.8 var(--font-body);
+  cursor: pointer;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__button[aria-pressed="true"]) {
+  border-color: var(--teal);
+  background: var(--highlight-soft);
+  color: var(--teal-deep);
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__button:hover) {
+  border-color: var(--teal);
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__controls) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin-block: 16px;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__control) {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.8;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__control output) {
+  display: inline-block;
+  min-width: 34px;
+  margin-inline-start: 4px;
+  color: var(--teal-deep);
+  font: 700 13px/1.6 var(--font-mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(input[type="range"]) {
+  display: block;
+  width: 100%;
+  min-height: 30px;
+  margin: 0;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(select) {
+  width: 100%;
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--white);
+  color: var(--ink);
+  font: 13px/1.8 var(--font-body);
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(:is(button,select,input):focus-visible) {
+  outline: 2px solid var(--teal-deep);
+  outline-offset: 2px;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__plot) {
+  max-width: 100%;
+  margin-block: 18px 14px;
+  overflow-x: auto;
+  border-block: 1px solid var(--line);
+  background: var(--lr-paper);
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__plot svg) {
+  display: block;
+  width: 100%;
+  min-width: 590px;
+  height: auto;
+  font-family: var(--font-body);
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-grid-line) {
+  stroke: #d9dfd3;
+  stroke-width: 1;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-grid-line--vertical) {
+  stroke: #e8e9df;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-axis-line) {
+  fill: none;
+  stroke: #677a6b;
+  stroke-width: 1.5;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-axis-text) {
+  fill: #647064;
+  font-size: 12px;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-axis-title) {
+  fill: #344f43;
+  font-size: 13px;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-legend-text) {
+  fill: #52675a;
+  font-size: 12px;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-data-point) {
+  fill: #21665d;
+  stroke: #fffdf6;
+  stroke-width: 2.5;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-model-line) {
+  fill: none;
+  stroke: #ad5f3f;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-residual-line) {
+  fill: none;
+  stroke: #c9a058;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-bar) {
+  stroke: #fffdf6;
+  stroke-width: 1.5;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-bar--positive) {
+  fill: #21665d;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-bar--negative) {
+  fill: #ad5f3f;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-bar--squared) {
+  fill: #c9a058;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-bar-value) {
+  fill: #344f43;
+  font-size: 12px;
+  font-weight: 700;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-curve-line) {
+  fill: none;
+  stroke: #ad5f3f;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-best-point) {
+  fill: #21665d;
+  stroke: #fffdf6;
+  stroke-width: 2;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.lr-selected-point) {
+  fill: #c9a058;
+  stroke: #fffdf6;
+  stroke-width: 2;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__stats) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+  margin-block: 14px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.9;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__stats b) {
+  color: var(--ink);
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__stats bdi) {
+  color: var(--teal-deep);
+  font-family: var(--font-mono);
+  unicode-bidi: isolate;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__note) {
+  margin: 12px 0 0;
+  padding: 11px 13px;
+  border-inline-start: 2px solid var(--ochre, #c9a058);
+  background: #f4efdf;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 2;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__legend) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-block: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__legend > span) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__legend-dot) {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__legend-dot--best) {
+  background: #21665d;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__legend-dot--selected) {
+  background: #c9a058;
+}
+:global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__fallback) {
+  margin: 0;
+  padding: 22px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+@media (max-width:760px) {
+  :global(body[data-page="lesson"]) :global([data-reader-template]) .widget {
+    padding: 15px 12px;
+    margin-block: 24px 28px;
+  }
+  :global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__header h3) {
+    font-size: 17px;
+  }
+  :global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__controls) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  :global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__stats) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  :global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__button) {
+    min-height: 44px;
+  }
+}
+@media print {
+  :global(body[data-page="lesson"]) :global([data-reader-template]) .widget {
+    break-inside: avoid;
+    background: white;
+  }
+  :global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__plot) {
+    overflow: visible;
+  }
+  :global(body[data-page="lesson"]) :global([data-reader-template]) .widget :global(.linear-regression-widget__plot svg) {
+    min-width: 0;
+  }
+}

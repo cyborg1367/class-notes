@@ -26,3 +26,10 @@
   :global(body[data-page="lesson"]) :global([data-reader-template]) .title { font-size: clamp(28px,7.8vw,43px); }
   :global(body[data-page="lesson"]) :global([data-reader-template]) .text :global(.hero-lede) { font-size: 16px; }
 }
+
+:global(body[data-page="lesson"]) :global([data-reader-template]) .figure > :global(svg) {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}

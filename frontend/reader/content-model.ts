@@ -10,7 +10,7 @@ export type ContentNode =
 const attributes = (node: Element): Attributes => Object.fromEntries(
   Array.from(node.attributes).filter(attr => attr.name !== 'style').map(attr => [attr.name, attr.value]),
 );
-export const LEGACY_ISLAND_SELECTOR = '.mini-lab,.knn-explorer,.space-view,.problem-role-lab,.katex,.lesson-formula,.interactive-distance,.consult-votes,[data-medical-knn],.table-card';
+export const LEGACY_ISLAND_SELECTOR = '.mini-lab,.knn-explorer,.space-view,.problem-role-lab,.katex,.lesson-formula,.interactive-distance,.consult-votes,[data-medical-knn],.table-card,.linear-regression-widget';
 
 export function isStandardCodeBlock(element: Element | null) {
   return !!element && element.querySelectorAll('pre').length === 1 &&

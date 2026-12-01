@@ -34,7 +34,9 @@ async function mount(root,options){
  }
  resetInitialized(restoredDraft,cached?.dirty||cached?.revision===revision?cached:null);
  let dirty=!!cached?.dirty,conflict=dirty&&cached.revision!==revision,changed=0,saving=false,cloudLoading=false;
- let worker=null,phase='idle',checking=false,hasRun=false,disposed=false,epoch=0,request=0,activeRequest=0,timer,autosave,pollTimer,controller,localSaveTimer=null,paintFrame=null;
+ let worker=null,phase='idle',checking=false,hasRun=false,disposed=false,epoch=0,request=0,activeRequest=0,timer,autosave,pollTimer,controller,localSaveTimer=null,paintFrame=null,warmTimer=null;
+ const basePackages=model.packages||['numpy'];
+ const loadedPackages=new Set();
  let pending=cached?.pending||null;
  state.active=Math.min(state.active,available(trusted));
  root.classList.toggle('lab-thresholds',missionId==='threshold-knn-v1');
@@ -43,7 +45,7 @@ async function mount(root,options){
  let tutor=null,tutorLoading=false,tutorSuspended=false;
  const layout=mountLabFrame(root,{
   title:meta.title,finish:meta.finish,stageCount:stages.length,assistant:!!options.tutorRequest,
-  links:{home:new URL('index.html',baseURL).href,lesson:lessonURL,quiz:new URL(`quiz/${meta.lessonId}/`,baseURL).href,
+  links:{home:new URL('index.html',baseURL).href,lesson:lessonURL,quiz:meta.quizAvailable===false?null:new URL(`quiz/${meta.lessonId}/`,baseURL).href,
    course:new URL('machine-learning/',baseURL).href,dashboard:new URL('dashboard/',baseURL).href},
  },{
   onTabChange(name){if(name==='assistant')void openTutor();else tutor?.close(false);},
@@ -193,7 +195,7 @@ async function mount(root,options){
   layout.showMission();$('.lab-instruction-scroll').scrollTop=0;feedback('');
   workspaceView.clearOutput();
   tutor?.setStage(tutorContext());
-  paint();controls();if(focus)$('#lab-task-title').focus();
+  paint();controls();if(phase==='ready')ensureStagePackages(false);if(focus)$('#lab-task-title').focus();
  }
  function controls(message='',error=false,refreshProgress=true){
   const busy=checking||['loading','running'].includes(phase);
@@ -204,36 +206,107 @@ async function mount(root,options){
   root.setAttribute('aria-busy',String(busy));experience.setBusy(busy);if(refreshProgress)progress();
  }
  function append(text){workspaceView.appendOutput(text)}
- function terminate(){referenceView.clearPreview();runWhenReady=false;clearTimeout(timer);epoch++;worker?.terminate();worker=null;hasRun=false;phase='idle'}
+ function terminate(){
+  if(typeof window.cancelIdleCallback==='function')window.cancelIdleCallback(warmTimer);clearTimeout(warmTimer);warmTimer=null;
+  referenceView.clearPreview();workspaceView.setPlot?.(null);runWhenReady=false;
+  clearTimeout(timer);epoch++;worker?.terminate();worker=null;
+  loadedPackages.clear();hasRun=false;phase='idle';
+ }
  function fail(message){terminate();controls(message,true)}
- function activateRuntime(){
-  if(!canRun||!alive()||checking||worker)return;
-  try{worker=simulated?options.createRuntimeWorker():new Worker(assetURL('coding-lab-worker.mjs'),{type:'module'});const generation=++epoch;phase='loading';controls(model.packages?'در حال آماده‌سازی Python، pandas و scikit-learn…':'در حال آماده‌سازی Python و NumPy…');timer=setTimeout(()=>fail('بارگذاری کامل نشد؛ اتصال را بررسی و دوباره فعال‌سازی کن.'),120000);
-   worker.onerror=e=>{e.preventDefault?.();if(alive()&&generation===epoch)fail('محیط محلی دریافت نشد؛ اتصال اینترنت را بررسی کن. بررسی نهایی سرور مستقل از این محیط است.')};
-   worker.onmessage=({data})=>{if(!alive()||generation!==epoch||data?.request!==activeRequest)return;
-    if(data.type==='stage')controls('Python آماده است؛ در حال دریافت NumPy…');
+ const packageTitle=name=>({'numpy':'NumPy','pandas':'Pandas','scikit-learn':'Scikit-learn','matplotlib':'Matplotlib'}[name]||name);
+ function requiredStagePackages(){
+  const list=model.stagePackages?.[state.active];
+  return Array.isArray(list)?list.filter(p=>!loadedPackages.has(p)):[];
+ }
+ function displayLoadFailure(data){
+  const type=data?.code||'PYTHON_RUNTIME_FAILED',detail=String(data?.text||'').slice(0,320);
+  return `محیط Python آماده نشد (${type}${data?.name?', '+data.name:''}). ${detail}؛ فایل‌های محلی Pyodide و مسیر Network را بررسی و دوباره فعال‌سازی کن.`;
+ }
+ function runQueued(){
+  if(phase!=='ready'||!runWhenReady||!alive())return;
+  if(requiredStagePackages().length){ensureStagePackages(true);return;}
+  runWhenReady=false;run('run');
+ }
+ function ensureStagePackages(interactive=false){
+  if(!worker||phase!=='ready')return false;
+  const needed=requiredStagePackages();
+  if(!needed.length)return false;
+  phase=interactive?'loading':'warming-packages';
+  controls('در حال آماده‌سازی '+needed.map(packageTitle).join(' و ')+' برای مرحلهٔ '+(state.active+1)+'…');
+  const generation=epoch;
+  clearTimeout(timer);
+  timer=setTimeout(()=>{if(alive()&&generation===epoch)fail('بارگذاری کتابخانهٔ '+needed.map(packageTitle).join(', ')+' در مهلت مقرر کامل نشد. از Network علت را بررسی کن.')},120000);
+  activeRequest=++request;
+  worker.postMessage({type:'ensure',request:activeRequest,packages:needed});
+  return true;
+ }
+ function activateRuntime(background=false){
+  if(!canRun||!alive()||checking)return;
+  if(worker){
+   if(!background&&['warming','warming-packages'].includes(phase)){
+    phase='loading';controls('در حال تکمیل آماده‌سازی Python…');
+   }
+   return;
+  }
+  try{
+   worker=simulated?options.createRuntimeWorker():new Worker(assetURL('coding-lab-worker.mjs'),{type:'module'});
+   const generation=++epoch;
+   phase=background?'warming':'loading';
+   controls('در حال راه‌اندازی Python و کتابخانه‌های موردنیاز…');
+   timer=setTimeout(()=>{if(alive()&&generation===epoch)fail('آماده‌سازی Python بیش از حد طول کشید. فایل‌های محلی Pyodide و Network را بررسی کن.')},120000);
+   worker.onerror=e=>{
+    e.preventDefault?.();
+    if(alive()&&generation===epoch)fail(`Worker پایتون راه‌اندازی نشد: ${String(e?.message||'WORKER_SCRIPT_ERROR').slice(0,220)}. فایل‌های محلی را بررسی کن.`);
+   };
+   worker.onmessage=({data})=>{
+    if(!alive()||generation!==epoch||data?.request!==activeRequest)return;
+    if(data.type==='stage'){controls('موتور Python آماده است؛ در حال بارگذاری کتابخانه‌ها…');return;}
+    if(data.type==='runtime-start'){controls('در حال راه‌اندازی موتور Python نسخهٔ '+data.version+'…');return;}
+    if(data.type==='package-start'){controls('در حال آماده‌سازی '+packageTitle(data.name)+'…');return;}
+    if(data.type==='package-done'){loadedPackages.add(data.name);controls(packageTitle(data.name)+' آماده شد.');return;}
     if(data.type==='preview'){void preview(data.value,data.request);return;}
-    if(data.type==='ready'){clearTimeout(timer);phase='ready';controls();if(runWhenReady){runWhenReady=false;run('run')}}
-    if(data.type==='load-error'){fail('دریافت محیط کامل نشد؛ اتصال را بررسی کن.');return}
+    if(data.type==='plot'&&missionId==='linear-regression-v1'&&phase==='running'){workspaceView.setPlot?.(data.base64);return;}
+    if(data.type==='ready'){
+     clearTimeout(timer);basePackages.forEach(p=>loadedPackages.add(p));phase='ready';
+     controls('Python آماده است.');
+     if(requiredStagePackages().length&&ensureStagePackages(!!runWhenReady))return;
+     runQueued();return;
+    }
+    if(data.type==='packages-ready'){
+     clearTimeout(timer);phase='ready';controls('کتابخانه‌ها آماده‌اند.');runQueued();return;
+    }
+    if(data.type==='load-error'||data.type==='packages-error'||data.type==='busy-error'){
+     fail(displayLoadFailure(data));return;
+    }
     if(phase!=='running')return;
-    if(data.type==='output')append(data.text);
-    if(data.type==='error'||data.type==='done'){clearTimeout(timer);if(data.type==='error')append('\n'+data.text);if(!workspaceView.getOutput())append('# Finished. No printed output.\n');hasRun=true;phase='ready';controls()}
-   };activeRequest=++request;worker.postMessage({type:'init',request:activeRequest,packages:model.packages||['numpy']})
-  }catch{fail('محیط محلی باز نشد؛ مرورگر و اتصال را بررسی کن.')}
- };
+    if(data.type==='output'){append(data.text);return;}
+    if(data.type==='plot-error'){append('\n[نمودار نمایش داده نشد: '+data.code+']\n');return;}
+    if(data.type==='error'||data.type==='done'){
+     clearTimeout(timer);if(data.type==='error')append('\n'+data.text);
+     if(!workspaceView.getOutput())append('# Finished. No printed output.\n');
+     hasRun=true;phase='ready';controls();return;
+    }
+   };
+   activeRequest=++request;
+   worker.postMessage({type:'init',request:activeRequest,packages:basePackages});
+  }catch(error){fail('محیط محلی باز نشد: '+String(error?.message||error).slice(0,240));}
+ }
  function run(type,code=editor.value){
   if(!canRun||!alive()||phase!=='ready'||checking||!code.trim())return;
+  if(requiredStagePackages().length){runWhenReady=true;ensureStagePackages(true);return;}
   layout.openConsole();
-  if(type==='console')append('>>> '+code+'\n');else workspaceView.clearOutput();
+  if(type==='console')append('>>> '+code+'\n');else{workspaceView.clearOutput();workspaceView.setPlot?.(null);}
   phase='running';controls('در حال اجرا…');activeRequest=++request;
-  timer=setTimeout(()=>{append('\n[Stopped: time limit]\n');fail('اجرا پس از ۱۵ ثانیه متوقف شد. کدت را بررسی و محیط را دوباره فعال کن.')},15000);
+  const runLimit=state.active===stages.length-1&&missionId==='linear-regression-v1'?30000:15000;
+  timer=setTimeout(()=>{append('\n[Stopped: time limit]\n');fail('اجرا در مهلت مجاز متوقف شد؛ کدت را بررسی و محیط را دوباره فعال کن.')},runLimit);
   if(type==='run')referenceView.clearPreview();worker.postMessage({type,code,bootstrap:type==='console'?undefined:bootstrap,
-   previewCode:type==='run'&&state.active>=(model.previewFromStage??4)?model.previewCode:undefined,request:activeRequest});
+   previewCode:type==='run'&&state.active>=(model.previewFromStage??4)?model.previewCode:undefined,mission:missionId,request:activeRequest});
  }
  function startRun(){
   if(!canRun||!alive()||checking||['loading','running'].includes(phase))return;
   layout.openConsole();
-  if(phase==='idle'){runWhenReady=true;activateRuntime()}else run('run');
+  if(['idle','warming','warming-packages'].includes(phase)){runWhenReady=true;activateRuntime()}
+  else run('run');
  }
  function stopRun(){
   if(!alive()||!['loading','running'].includes(phase))return;
@@ -309,13 +382,23 @@ async function mount(root,options){
   catch{if(alive())saveStatus('نسخهٔ حساب دریافت نشد؛ کد محلی حفظ شده است.',true)}
   finally{cloudLoading=false;if(alive())controls()}
  };
+ function schedulePrewarm(){
+  if(previewOnly||!canRun||!alive()||worker)return;
+  // Respect background/data-saving tabs. A first Run always starts immediately.
+  const start=()=>{
+   warmTimer=null;
+   if(alive()&&!document.hidden&&!navigator.connection?.saveData)activateRuntime(true);
+  };
+  if(typeof window.requestIdleCallback==='function')warmTimer=window.requestIdleCallback(start,{timeout:2500});
+  else warmTimer=setTimeout(start,1000);
+ }
  function pagehide(){tutorSuspended=true;tutor?.close(false);experience.close(false);xpView.clear();clearTimeout(localSaveTimer);persist();controller?.abort();terminate();if(alive())controls('برای ادامه محیط محلی را دوباره فعال کن.')}
  function pageshow(event){
   tutorSuspended=false;
-  if(event.persisted&&alive()){experience.start();void openTutor();}
+  if(event.persisted&&alive()){experience.start();schedulePrewarm();void openTutor();}
  }
  function dispose(){if(disposed)return;clearTimeout(localSaveTimer);if(paintFrame!==null&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(paintFrame);persist();disposed=true;document.body.classList.remove('lab-notebook-ready');root.classList.remove('lab-open-notebook');experience.dispose();missionView.dispose();referenceView.dispose();xpView.dispose();workspaceView.dispose();tutor?.dispose();options.onFrameDispose?.(root);layout.dispose();root.removeEventListener('click',dismissTools);root.removeEventListener('keydown',closeTools);clearTimeout(autosave);clearTimeout(pollTimer);controller?.abort();terminate();window.removeEventListener('pagehide',pagehide);window.removeEventListener('pageshow',pageshow);if(current?.dispose===dispose)current=null}
- window.addEventListener('pagehide',pagehide);window.addEventListener('pageshow',pageshow);select();persist();saveStatus(conflict?'نسخهٔ محلی با حساب تفاوت دارد؛ پیش از دریافت نسخهٔ حساب، کدت را دانلود کن.':dirty?'کد این مرورگر بازیابی شد.':'ذخیرهٔ خودکار فعال است.',conflict);experience.start();return current
+ window.addEventListener('pagehide',pagehide);window.addEventListener('pageshow',pageshow);select();persist();saveStatus(conflict?'نسخهٔ محلی با حساب تفاوت دارد؛ پیش از دریافت نسخهٔ حساب، کدت را دانلود کن.':dirty?'کد این مرورگر بازیابی شد.':'ذخیرهٔ خودکار فعال است.',conflict);experience.start();schedulePrewarm();return current
 }
 window.ClassNotesCodingLab={mount,dispose:()=>{mountTicket++;current?.dispose()},prepareSignOut:()=>current?.prepareSignOut()||Promise.resolve({saved:true})};
 })();

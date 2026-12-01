@@ -16,6 +16,11 @@ export const lessonPresentations: Readonly<Partial<Record<string, ThreeHighlight
   'machine-learning/cross-validation': [
     'تنظیم‌ها را با چند تقسیم داده مقایسه می‌کنیم.', 'آماده‌سازی داده همراه مدل ارزیابی می‌شود.', 'آزمون نهایی تا پایان انتخاب کنار می‌ماند.',
   ],
+  'machine-learning/linear-regression': [
+    'شیب و عرض از مبدأ یک خط را مشخص می‌کنند.',
+    'باقیمانده اختلاف مقدار واقعی و پیش‌بینی‌شده است.',
+    'MSE خطای مدل را به یک معیار عددی تبدیل می‌کند.',
+  ],
 };
 export function presentationHighlights(id: string, authored: string[]) {
   const fallback: ThreeHighlights | null = authored.length === 3 ? [authored[0], authored[1], authored[2]] : null;

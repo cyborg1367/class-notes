@@ -26,6 +26,11 @@ var o = /* @__PURE__ */ e(t(), 1), s = n(), c = {
 		"تنظیم‌ها را با چند تقسیم داده مقایسه می‌کنیم.",
 		"آماده‌سازی داده همراه مدل ارزیابی می‌شود.",
 		"آزمون نهایی تا پایان انتخاب کنار می‌ماند."
+	],
+	"machine-learning/linear-regression": [
+		"شیب و عرض از مبدأ یک خط را مشخص می‌کنند.",
+		"باقیمانده اختلاف مقدار واقعی و پیش‌بینی‌شده است.",
+		"MSE خطای مدل را به یک معیار عددی تبدیل می‌کند."
 	]
 };
 function l(e, t) {
@@ -53,7 +58,7 @@ function f(e) {
 		}];
 		if (e.nodeType !== 1) return [];
 		let t = e, n = t.localName;
-		if (t.matches(".mini-lab,.knn-explorer,.space-view,.problem-role-lab,.katex,.lesson-formula,.interactive-distance,.consult-votes,[data-medical-knn],.table-card") || [
+		if (t.matches(".mini-lab,.knn-explorer,.space-view,.problem-role-lab,.katex,.lesson-formula,.interactive-distance,.consult-votes,[data-medical-knn],.table-card,.linear-regression-widget") || [
 			"svg",
 			"math",
 			"script",
@@ -174,7 +179,7 @@ function y(e) {
 // frontend/reader/reading-blocks.ts
 function ee(e, t) {
 	for (let n of e.querySelectorAll("pre")) {
-		if (n.closest(".mini-lab,.knn-explorer,.space-view,.problem-role-lab,.katex,.lesson-formula,.interactive-distance,.consult-votes,[data-medical-knn],.table-card")) continue;
+		if (n.closest(".mini-lab,.knn-explorer,.space-view,.problem-role-lab,.katex,.lesson-formula,.interactive-distance,.consult-votes,[data-medical-knn],.table-card,.linear-regression-widget")) continue;
 		let e = n.closest(".code-block");
 		if (!e && !n.querySelector(":scope > code")) continue;
 		e || (e = t.createElement("div"), e.className = "code-block", n.replaceWith(e), e.append(n));
@@ -193,7 +198,7 @@ function ee(e, t) {
 		(a ? /^(?:python|py)$/.test(a) : /\bpython\b/i.test(o) || /^\s*(?:from \w|import \w|def \w|class \w|print\()/m.test(s)) && !i.children.length && (i.innerHTML = y(s));
 	}
 	for (let n of e.querySelectorAll("table")) {
-		if (n.closest(".mini-lab,.knn-explorer,.space-view,.problem-role-lab,.katex,.lesson-formula,.interactive-distance,.consult-votes,[data-medical-knn],.table-card")) continue;
+		if (n.closest(".mini-lab,.knn-explorer,.space-view,.problem-role-lab,.katex,.lesson-formula,.interactive-distance,.consult-votes,[data-medical-knn],.table-card,.linear-regression-widget")) continue;
 		n.classList.add("reader-table");
 		let e = n.parentElement;
 		e?.matches(".table-scroll,.threshold-table-scroll,.portal-table-scroll,.reader-table-scroll") || (e = t.createElement("div"), n.replaceWith(e), e.append(n)), e.classList.add("reader-table-scroll"), e.tabIndex = 0, e.setAttribute("role", "region"), !e.hasAttribute("aria-label") && !e.hasAttribute("aria-labelledby") && e.setAttribute("aria-label", n.caption?.textContent?.trim() || "جدول آموزشی؛ برای دیدن ستون‌ها به طرفین پیمایش کن");
@@ -268,7 +273,7 @@ function k(e, t) {
 	return n.origin === r.origin && n.pathname === r.pathname && n.search === r.search ? e : n.pathname + n.search + e;
 }
 // frontend/reader/prepare.ts
-var te = "base,link,meta,style,iframe,frame,object,embed,foreignObject,animate,animateMotion,animateTransform,set,applet,template", A = /* @__PURE__ */ new Set([
+var A = "base,link,meta,style,iframe,frame,object,embed,foreignObject,animate,animateMotion,animateTransform,set,applet,template", te = /* @__PURE__ */ new Set([
 	"srcdoc",
 	"srcset",
 	"ping",
@@ -281,14 +286,14 @@ var te = "base,link,meta,style,iframe,frame,object,embed,foreignObject,animate,a
 	"manifest"
 ]), ne = /^(?:style|fill|stroke|clip-path|mask|filter|cursor|marker(?:-start|-mid|-end)?)$/, j = (e) => (e.textContent || "").trim().replace(/\s+/g, " ");
 function re(e, t, n, r) {
-	e.content.querySelectorAll(te).forEach((e) => e.remove());
+	e.content.querySelectorAll(A).forEach((e) => e.remove());
 	for (let t of e.content.querySelectorAll("script")) (t.getAttribute("type") !== "application/json" || t.hasAttribute("src") || !/^[\w-]+$/.test(t.id)) && t.remove();
 	for (let t of e.content.querySelectorAll("form")) t.replaceWith(...t.childNodes);
 	for (let i of e.content.querySelectorAll("*")) if (i.localName.includes("-")) i.remove();
 	else {
 		for (let e of Array.from(i.attributes)) {
 			let a = e.name.toLowerCase(), o = e.value.trim();
-			if (a.startsWith("on") || a.startsWith("data-reader-") || a === "is" || A.has(a)) i.removeAttribute(e.name);
+			if (a.startsWith("on") || a.startsWith("data-reader-") || a === "is" || te.has(a)) i.removeAttribute(e.name);
 			else if (a === "data-private-path" && (!i.matches("img") || !w(o, t, T))) i.removeAttribute(e.name);
 			else if (a === "data-private-download" && (!i.matches("a") || !w(o, t, E))) i.removeAttribute(e.name);
 			else if (a === "src" || a === "href" || a === "xlink:href") {
@@ -537,13 +542,13 @@ function se({ items: e }) {
 	});
 }
 var B = {
-	hero: "_hero_h1ws5_1",
-	grid: "_grid_h1ws5_2",
-	single: "_single_h1ws5_7",
-	copy: "_copy_h1ws5_8",
-	title: "_title_h1ws5_9",
-	text: "_text_h1ws5_13",
-	figure: "_figure_h1ws5_17"
+	hero: "_hero_1dila_1",
+	grid: "_grid_1dila_2",
+	single: "_single_1dila_7",
+	copy: "_copy_1dila_8",
+	title: "_title_1dila_9",
+	text: "_text_1dila_13",
+	figure: "_figure_1dila_17"
 }, V = [
 	{
 		value: .1,
@@ -981,7 +986,7 @@ var J = {
 	figure: "_figure_q6r5b_31",
 	callout: "_callout_q6r5b_34",
 	list: "_list_q6r5b_43"
-};
+}, fe = { widget: "_widget_srh1g_1" };
 // frontend/reader/LessonContent.tsx
 function Y(e) {
 	let t = {}, n = {
@@ -1018,7 +1023,7 @@ function Y(e) {
 	return t;
 }
 var X = (e, t) => [e, t].filter(Boolean).join(" ");
-function fe({ block: e }) {
+function pe({ block: e }) {
 	return /* @__PURE__ */ (0, m.jsxs)("div", {
 		...Y(e.attrs),
 		className: X(e.attrs.class, J.code),
@@ -1044,7 +1049,7 @@ function fe({ block: e }) {
 		})]
 	});
 }
-function pe({ block: e }) {
+function me({ block: e }) {
 	return /* @__PURE__ */ (0, m.jsx)("div", {
 		...Y(e.wrapper),
 		className: X(e.wrapper.class, J.tableViewport),
@@ -1056,7 +1061,7 @@ function pe({ block: e }) {
 		})
 	});
 }
-function me({ block: e }) {
+function he({ block: e }) {
 	return /* @__PURE__ */ (0, m.jsx)("section", {
 		...Y(e.attrs),
 		className: X(e.attrs.class, J.section),
@@ -1064,14 +1069,14 @@ function me({ block: e }) {
 		children: /* @__PURE__ */ (0, m.jsx)(Z, { nodes: e.children })
 	});
 }
-function he({ block: e }) {
+function ge({ block: e }) {
 	return /* @__PURE__ */ (0, m.jsx)("p", {
 		...Y(e.attrs),
 		className: X(e.attrs.class, J.paragraph),
 		children: /* @__PURE__ */ (0, m.jsx)(Z, { nodes: e.children })
 	});
 }
-function ge({ block: e }) {
+function _e({ block: e }) {
 	return /* @__PURE__ */ (0, m.jsx)("figure", {
 		...Y(e.attrs),
 		className: X(e.attrs.class, J.figure),
@@ -1079,43 +1084,45 @@ function ge({ block: e }) {
 		children: /* @__PURE__ */ (0, m.jsx)(Z, { nodes: e.children })
 	});
 }
-function _e({ block: e }) {
+function ve({ block: e }) {
 	return (0, o.createElement)(e.tag, {
 		...Y(e.attrs),
 		className: X(e.attrs.class, J.heading)
 	}, /* @__PURE__ */ (0, m.jsx)(Z, { nodes: e.children }));
 }
-function ve({ block: e }) {
+function ye({ block: e }) {
 	return (0, o.createElement)(e.tag, {
 		...Y(e.attrs),
 		className: X(e.attrs.class, J.list)
 	}, /* @__PURE__ */ (0, m.jsx)(Z, { nodes: e.children }));
 }
-function ye({ block: e }) {
+function be({ block: e }) {
 	return (0, o.createElement)(e.tag, {
 		...Y(e.attrs),
 		className: X(e.attrs.class, J.callout),
 		"data-lesson-block": "callout"
 	}, /* @__PURE__ */ (0, m.jsx)(Z, { nodes: e.children }));
 }
-function be({ block: e }) {
+function xe({ block: e }) {
+	let t = e.attrs.class?.split(/\s+/).includes("linear-regression-widget");
 	return (0, o.createElement)(e.tag, {
 		...Y(e.attrs),
+		...t ? { className: X(e.attrs.class, fe.widget) } : {},
 		"data-lesson-island": "",
 		...["input"].includes(e.tag) ? {} : { dangerouslySetInnerHTML: { __html: e.html } }
 	});
 }
-function xe({ node: e }) {
+function Se({ node: e }) {
 	if (e.kind === "text") return e.text;
-	if (e.kind === "code") return /* @__PURE__ */ (0, m.jsx)(fe, { block: e });
-	if (e.kind === "table") return /* @__PURE__ */ (0, m.jsx)(pe, { block: e });
-	if (e.kind === "island") return /* @__PURE__ */ (0, m.jsx)(be, { block: e });
-	if (e.tag === "blockquote" || e.attrs.class?.split(/\s+/).includes("note")) return /* @__PURE__ */ (0, m.jsx)(ye, { block: e });
-	if (/^h[2-4]$/.test(e.tag)) return /* @__PURE__ */ (0, m.jsx)(_e, { block: e });
-	if (e.tag === "ul" || e.tag === "ol") return /* @__PURE__ */ (0, m.jsx)(ve, { block: e });
-	if (e.tag === "p") return /* @__PURE__ */ (0, m.jsx)(he, { block: e });
-	if (e.tag === "section" && e.attrs.class?.split(/\s+/).includes("lesson-section")) return /* @__PURE__ */ (0, m.jsx)(me, { block: e });
-	if (e.tag === "figure") return /* @__PURE__ */ (0, m.jsx)(ge, { block: e });
+	if (e.kind === "code") return /* @__PURE__ */ (0, m.jsx)(pe, { block: e });
+	if (e.kind === "table") return /* @__PURE__ */ (0, m.jsx)(me, { block: e });
+	if (e.kind === "island") return /* @__PURE__ */ (0, m.jsx)(xe, { block: e });
+	if (e.tag === "blockquote" || e.attrs.class?.split(/\s+/).includes("note")) return /* @__PURE__ */ (0, m.jsx)(be, { block: e });
+	if (/^h[2-4]$/.test(e.tag)) return /* @__PURE__ */ (0, m.jsx)(ve, { block: e });
+	if (e.tag === "ul" || e.tag === "ol") return /* @__PURE__ */ (0, m.jsx)(ye, { block: e });
+	if (e.tag === "p") return /* @__PURE__ */ (0, m.jsx)(ge, { block: e });
+	if (e.tag === "section" && e.attrs.class?.split(/\s+/).includes("lesson-section")) return /* @__PURE__ */ (0, m.jsx)(he, { block: e });
+	if (e.tag === "figure") return /* @__PURE__ */ (0, m.jsx)(_e, { block: e });
 	let t = e.attrs.class?.split(/\s+/).includes("lesson-prose") ? J.prose : "";
 	return (0, o.createElement)(e.tag, {
 		...Y(e.attrs),
@@ -1131,9 +1138,9 @@ function xe({ node: e }) {
 	].includes(e.tag) ? void 0 : /* @__PURE__ */ (0, m.jsx)(Z, { nodes: e.children }));
 }
 function Z({ nodes: e }) {
-	return /* @__PURE__ */ (0, m.jsx)(m.Fragment, { children: e.map((e, t) => /* @__PURE__ */ (0, m.jsx)(xe, { node: e }, t)) });
+	return /* @__PURE__ */ (0, m.jsx)(m.Fragment, { children: e.map((e, t) => /* @__PURE__ */ (0, m.jsx)(Se, { node: e }, t)) });
 }
-var Se = (0, o.memo)(function({ nodes: e }) {
+var Ce = (0, o.memo)(function({ nodes: e }) {
 	return /* @__PURE__ */ (0, m.jsx)("div", {
 		"data-reader-prose": "",
 		className: J.document,
@@ -1154,7 +1161,7 @@ function Q({ percent: e }) {
 		})]
 	});
 }
-function Ce({ fact: e, ...t }) {
+function we({ fact: e, ...t }) {
 	let n = (0, o.useRef)(null), { active: r, doc: i } = t;
 	return (0, o.useEffect)(() => {
 		let e = n.current;
@@ -1190,7 +1197,7 @@ function Ce({ fact: e, ...t }) {
 		]
 	});
 }
-function we(e) {
+function Te(e) {
 	return /* @__PURE__ */ (0, m.jsxs)("div", {
 		className: "reader-mobile-outline",
 		children: [/* @__PURE__ */ (0, m.jsx)(Q, { percent: e.percent }), e.headings.length > 0 && /* @__PURE__ */ (0, m.jsxs)("details", { children: [/* @__PURE__ */ (0, m.jsx)("summary", { children: "فهرست بخش‌های درس" }), /* @__PURE__ */ (0, m.jsx)("nav", {
@@ -1203,7 +1210,7 @@ function we(e) {
 		})] })]
 	});
 }
-function Te() {
+function Ee() {
 	return /* @__PURE__ */ (0, m.jsxs)("div", {
 		hidden: !0,
 		"aria-hidden": "true",
@@ -1247,7 +1254,7 @@ function $({ relation: e, number: t, title: n, href: r }) {
 		}), /* @__PURE__ */ (0, m.jsx)("strong", { children: /* @__PURE__ */ (0, m.jsx)("bdi", { children: n }) })]
 	});
 }
-var Ee = (0, o.memo)(function({ info: e, href: t }) {
+var De = (0, o.memo)(function({ info: e, href: t }) {
 	let { previous: n, next: r } = b(e);
 	return !n && !r ? null : /* @__PURE__ */ (0, m.jsxs)("nav", {
 		className: "reader-pager",
@@ -1266,7 +1273,7 @@ var Ee = (0, o.memo)(function({ info: e, href: t }) {
 			href: t(r.lesson.id + "/")
 		})]
 	});
-}), De = (0, o.memo)(function({ info: e, href: t, data: n, files: r, preview: i }) {
+}), Oe = (0, o.memo)(function({ info: e, href: t, data: n, files: r, preview: i }) {
 	if (!e.quiz_version && !n.pdf && !n.notebook && !n.extras.length) return null;
 	let a = (e, t) => /* @__PURE__ */ (0, m.jsx)(R, {
 		path: e,
@@ -1281,8 +1288,8 @@ var Ee = (0, o.memo)(function({ info: e, href: t }) {
 		"aria-label": "منابع و تمرین این یادداشت",
 		"data-lesson-resources": "",
 		children: [
-			/* @__PURE__ */ (0, m.jsx)("h2", { children: "منابع و تمرین این یادداشت" }),
-			/* @__PURE__ */ (0, m.jsx)("p", { children: "برای مرور یا شرکت در آزمون، از این بخش شروع کن. فایل‌ها برای مطالعه و اجرای مثال‌ها در دسترس‌اند." }),
+			/* @__PURE__ */ (0, m.jsx)("h2", { children: e.quiz_version ? "منابع و تمرین این یادداشت" : "منابع این یادداشت" }),
+			/* @__PURE__ */ (0, m.jsx)("p", { children: e.quiz_version ? "برای مرور یا شرکت در آزمون، از این بخش شروع کن. فایل‌ها برای مطالعه و اجرای مثال‌ها در دسترس‌اند." : "فایل‌های تکمیلی این یادداشت برای مطالعه و مرور در دسترس‌اند." }),
 			/* @__PURE__ */ (0, m.jsxs)("div", {
 				className: "reader-resource-actions",
 				children: [
@@ -1306,7 +1313,7 @@ var Ee = (0, o.memo)(function({ info: e, href: t }) {
 		]
 	});
 });
-function Oe({ info: e, href: t }) {
+function ke({ info: e, href: t }) {
 	return /* @__PURE__ */ (0, m.jsxs)("footer", {
 		className: "lesson-footer",
 		children: [/* @__PURE__ */ (0, m.jsxs)("p", { children: [
@@ -1320,32 +1327,32 @@ function Oe({ info: e, href: t }) {
 	});
 }
 // frontend/reader/LessonTemplate.tsx
-function ke({ lesson: e, info: t, href: n, outline: r, files: i, preview: a }) {
+function Ae({ lesson: e, info: t, href: n, outline: r, files: i, preview: a }) {
 	let o = e.headings.find(({ id: t }) => t !== e.resources.id), s = o ? k("#" + encodeURIComponent(o.id), r.doc) : void 0;
 	return /* @__PURE__ */ (0, m.jsxs)(m.Fragment, { children: [/* @__PURE__ */ (0, m.jsx)(ue, {
 		hero: e.hero,
 		title: t.title,
 		start: s
 	}), /* @__PURE__ */ (0, m.jsxs)(de, {
-		sidebar: /* @__PURE__ */ (0, m.jsx)(Ce, {
+		sidebar: /* @__PURE__ */ (0, m.jsx)(we, {
 			...r,
 			fact: e.fact
 		}),
 		children: [
-			/* @__PURE__ */ (0, m.jsx)(we, { ...r }),
-			/* @__PURE__ */ (0, m.jsx)(Se, { nodes: e.document }),
-			/* @__PURE__ */ (0, m.jsx)(Ee, {
+			/* @__PURE__ */ (0, m.jsx)(Te, { ...r }),
+			/* @__PURE__ */ (0, m.jsx)(Ce, { nodes: e.document }),
+			/* @__PURE__ */ (0, m.jsx)(De, {
 				info: t,
 				href: n
 			}),
-			/* @__PURE__ */ (0, m.jsx)(De, {
+			/* @__PURE__ */ (0, m.jsx)(Oe, {
 				info: t,
 				href: n,
 				data: e.resources,
 				files: i,
 				preview: a
 			}),
-			/* @__PURE__ */ (0, m.jsx)(Oe, {
+			/* @__PURE__ */ (0, m.jsx)(ke, {
 				info: t,
 				href: n
 			})
@@ -1353,12 +1360,12 @@ function ke({ lesson: e, info: t, href: n, outline: r, files: i, preview: a }) {
 	})] });
 }
 // frontend/reader/navigation.ts
-var Ae = {
+var je = {
 	active: "",
 	percent: 0
 };
-function je(e, t) {
-	let [n, r] = (0, o.useState)(Ae);
+function Me(e, t) {
+	let [n, r] = (0, o.useState)(je);
 	return (0, o.useEffect)(() => {
 		if (!e) return;
 		let n = e.ownerDocument.defaultView;
@@ -1397,7 +1404,7 @@ function je(e, t) {
 	}, [e, t]), n;
 }
 // frontend/reader/ReaderDocument.tsx
-function Me({ scope: e, lesson: t, files: n, preview: r }) {
+function Ne({ scope: e, lesson: t, files: n, preview: r }) {
 	let i = (0, o.useMemo)(() => new Map(Array.from(e.querySelectorAll("[data-reader-slot]"), (e) => [e.getAttribute("data-reader-slot"), e])), [e]);
 	return /* @__PURE__ */ (0, m.jsx)(m.Fragment, { children: t.slots.map((e) => {
 		let t = i.get(e.key);
@@ -1413,8 +1420,8 @@ function Me({ scope: e, lesson: t, files: n, preview: r }) {
 		return (0, oe.createPortal)(a, t, e.key);
 	}) });
 }
-var Ne = (0, o.memo)(function({ lesson: e, payload: t, options: n, files: r, doc: i }) {
-	let [a, s] = (0, o.useState)(null), [c, l] = (0, o.useState)(!1), { active: u, percent: d } = je(a, e.headings), f = {
+var Pe = (0, o.memo)(function({ lesson: e, payload: t, options: n, files: r, doc: i }) {
+	let [a, s] = (0, o.useState)(null), [c, l] = (0, o.useState)(!1), { active: u, percent: d } = Me(a, e.headings), f = {
 		headings: e.headings,
 		active: u,
 		percent: d,
@@ -1469,13 +1476,13 @@ var Ne = (0, o.memo)(function({ lesson: e, payload: t, options: n, files: r, doc
 			"data-lesson-template-version": "1",
 			"data-lesson-document-id": n.info.id,
 			children: [
-				/* @__PURE__ */ (0, m.jsx)(Te, {}),
+				/* @__PURE__ */ (0, m.jsx)(Ee, {}),
 				/* @__PURE__ */ (0, m.jsx)("div", {
 					id: "reader-reading-progress",
 					"aria-hidden": "true",
 					style: { transform: "scaleX(" + d / 100 + ")" }
 				}),
-				/* @__PURE__ */ (0, m.jsx)(ke, {
+				/* @__PURE__ */ (0, m.jsx)(Ae, {
 					lesson: e,
 					info: n.info,
 					href: n.href,
@@ -1485,14 +1492,14 @@ var Ne = (0, o.memo)(function({ lesson: e, payload: t, options: n, files: r, doc
 				})
 			]
 		}),
-		a && /* @__PURE__ */ (0, m.jsx)(Me, {
+		a && /* @__PURE__ */ (0, m.jsx)(Ne, {
 			scope: a,
 			lesson: e,
 			files: r,
 			preview: n.preview
 		})
 	] });
-}), Pe = {
+}), Fe = {
 	svg: "image/svg+xml",
 	png: "image/png",
 	webp: "image/webp",
@@ -1505,14 +1512,14 @@ var Ne = (0, o.memo)(function({ lesson: e, payload: t, options: n, files: r, doc
 	ipynb: "application/x-ipynb+json",
 	csv: "text/csv"
 };
-function Fe(e) {
+function Ie(e) {
 	return !e || typeof e != "object" ? !1 : ["status", "statusCode"].some((t) => t in e && String(e[t]) === "404") || "code" in e && [
 		"404",
 		"not_found",
 		"NoSuchKey"
 	].includes(String(e.code)) || "message" in e && /\bobject not found\b/i.test(String(e.message));
 }
-function Ie(e, t) {
+function Le(e, t) {
 	let n = new e.AbortController(), r = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Set(), a = () => !n.signal.aborted && t.current();
 	function o(o) {
 		if (!a()) return Promise.reject(Error("READER_CLOSED"));
@@ -1529,11 +1536,11 @@ function Ie(e, t) {
 				r = await t.getFile(o, n.signal);
 			} catch (e) {
 				let i = D(o);
-				if (!a() || !i || !Fe(e)) throw e;
+				if (!a() || !i || !Ie(e)) throw e;
 				r = await t.getFile(i, n.signal);
 			}
 			if (!a()) throw Error("READER_CLOSED");
-			let s = Pe[o.split(".").pop()?.toLowerCase() || ""] || r.type, c = e.URL.createObjectURL(s ? new e.Blob([r], { type: s }) : r);
+			let s = Fe[o.split(".").pop()?.toLowerCase() || ""] || r.type, c = e.URL.createObjectURL(s ? new e.Blob([r], { type: s }) : r);
 			return i.add(c), c;
 		})();
 		return r.set(o, c), c.catch(() => {
@@ -1552,7 +1559,7 @@ function Ie(e, t) {
 	};
 }
 // frontend/reader/mount.tsx
-function Le({ info: e, href: t }) {
+function Re({ info: e, href: t }) {
 	return /* @__PURE__ */ (0, m.jsx)("nav", {
 		className: "shell route-trail",
 		"aria-label": "مسیر صفحه",
@@ -1585,7 +1592,7 @@ function Le({ info: e, href: t }) {
 		] })
 	});
 }
-function Re({ info: e, href: t }) {
+function ze({ info: e, href: t }) {
 	return /* @__PURE__ */ (0, m.jsxs)("nav", {
 		className: "shell lesson-shortcuts",
 		"aria-label": "دسترسی‌های یادداشت",
@@ -1608,7 +1615,7 @@ function Re({ info: e, href: t }) {
 		]
 	});
 }
-function ze({ access: e, options: t }) {
+function Be({ access: e, options: t }) {
 	let [n, r] = (0, o.useState)(!1), [i, a] = (0, o.useState)(!1), s = async (e) => {
 		if (!n && t.current()) {
 			r(!0), a(!1);
@@ -1683,15 +1690,15 @@ function ze({ access: e, options: t }) {
 		]
 	});
 }
-function Be({ state: e, options: t, files: n, doc: r }) {
+function Ve({ state: e, options: t, files: n, doc: r }) {
 	let { info: i, href: a } = t;
-	return /* @__PURE__ */ (0, m.jsxs)(m.Fragment, { children: [/* @__PURE__ */ (0, m.jsx)(Le, {
+	return /* @__PURE__ */ (0, m.jsxs)(m.Fragment, { children: [/* @__PURE__ */ (0, m.jsx)(Re, {
 		info: i,
 		href: a
-	}), e.phase === "ready" && e.prepared ? /* @__PURE__ */ (0, m.jsxs)(m.Fragment, { children: [/* @__PURE__ */ (0, m.jsx)(Re, {
+	}), e.phase === "ready" && e.prepared ? /* @__PURE__ */ (0, m.jsxs)(m.Fragment, { children: [/* @__PURE__ */ (0, m.jsx)(ze, {
 		info: i,
 		href: a
-	}), /* @__PURE__ */ (0, m.jsx)(Ne, {
+	}), /* @__PURE__ */ (0, m.jsx)(Pe, {
 		lesson: e.prepared,
 		payload: e.payload,
 		files: n,
@@ -1703,7 +1710,7 @@ function Be({ state: e, options: t, files: n, doc: r }) {
 		children: [/* @__PURE__ */ (0, m.jsx)("header", {
 			className: "page-head",
 			children: /* @__PURE__ */ (0, m.jsx)("h1", { children: i.title })
-		}), e.phase === "gate" ? /* @__PURE__ */ (0, m.jsx)(ze, {
+		}), e.phase === "gate" ? /* @__PURE__ */ (0, m.jsx)(Be, {
 			access: e.access,
 			options: t
 		}) : e.phase === "loading" ? /* @__PURE__ */ (0, m.jsxs)("div", {
@@ -1741,15 +1748,15 @@ function Be({ state: e, options: t, files: n, doc: r }) {
 		})]
 	})] });
 }
-function Ve(e, t) {
+function He(e, t) {
 	let n = e.ownerDocument, r = n.defaultView;
 	if (!r) throw Error("READER_WINDOW_UNAVAILABLE");
-	let i = Ie(r, t), a = (0, s.createRoot)(e, { identifierPrefix: "reader-" });
+	let i = Le(r, t), a = (0, s.createRoot)(e, { identifierPrefix: "reader-" });
 	e.dataset.readerReact = "";
 	function o(e) {
 		if (!i.alive()) return;
 		let r = e.phase === "ready" ? ae(n, e.payload, t.info, t.href) : void 0;
-		n.body.classList.toggle("classroom-loaded", !!r), a.render(/* @__PURE__ */ (0, m.jsx)(Be, {
+		n.body.classList.toggle("classroom-loaded", !!r), a.render(/* @__PURE__ */ (0, m.jsx)(Ve, {
 			state: {
 				...e,
 				prepared: r
@@ -1766,4 +1773,4 @@ function Ve(e, t) {
 		}
 	};
 }
-export { Ve as mountLessonReader };
+export { He as mountLessonReader };

@@ -5,7 +5,7 @@ import { useSplitter } from '../layout/useSplitter';
 
 export type FrameOptions = {
   title:string; finish:string; stageCount:number; assistant:boolean;
-  links:{home:string;lesson:string;quiz:string;course:string;dashboard:string};
+  links:{home:string;lesson:string;quiz:string|null;course:string;dashboard:string};
 };
 export type FrameStatus = {
   storyOpen:boolean; reflection:boolean; busy:boolean; finished:boolean;
@@ -43,7 +43,7 @@ function LabHeader({options,storyOpen}:{options:FrameOptions;storyOpen:boolean})
         <div data-lab-account="" />
       </div>
       <nav className="lab-site-links" aria-label="پیمایش لابراتور">
-        <a href={links.lesson}>یادگیری</a><a href={links.quiz}>تمرین‌ها</a><a href={links.course}>مسیرها</a>
+        <a href={links.lesson}>یادگیری</a>{links.quiz && <a href={links.quiz}>تمرین‌ها</a>}<a href={links.course}>مسیرها</a>
         <span data-lab-presence-slot="" style={{display:'contents'}} />
       </nav>
     </div>
