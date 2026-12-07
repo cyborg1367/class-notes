@@ -350,6 +350,82 @@
           }
         ],
         "dashboard_art": "evaluation"
+      },
+      {
+        "id": "machine-learning/gradient-descent",
+        "slug": "gradient-descent",
+        "title": "از بهترین خط تا یادگیری پارامترها",
+        "subtitle": "گرادیان نزولی برای رگرسیون خطی؛ از مشتق تا آموزش مدل",
+        "number": "07",
+        "description": "با پنج خانهٔ یادداشت قبل، گرادیان و نرخ یادگیری را می‌شناسیم و الگوریتم را با Python و NumPy پیاده‌سازی می‌کنیم.",
+        "tags": [
+          "Gradient Descent",
+          "Linear Regression",
+          "NumPy"
+        ],
+        "hero_kind": null,
+        "quiz_version": 1,
+        "notebook": "gradient-descent/gradient-descent-explained.ipynb",
+        "lab": {
+          "mission": "gradient-descent-v1",
+          "title": "از گرادیان تا مدل آموزش‌دیده",
+          "path": "lab/machine-learning/gradient-descent/",
+          "model": "coding-lab-gradient-descent.mjs",
+          "bridge": "در یادداشت هفتم، محاسبهٔ گرادیان و حلقهٔ آموزش را یاد گرفتیم. در اینجا الگوریتم را خودمان پیاده‌سازی و روی تنظیم‌های مختلف آزمایش می‌کنیم."
+        },
+        "lab_steps": [
+          {
+            "id": "gradients",
+            "title": "دو مؤلفهٔ گرادیان را حساب کن"
+          },
+          {
+            "id": "update",
+            "title": "پارامترهای مدل را به‌روزرسانی کن"
+          },
+          {
+            "id": "one-step",
+            "title": "یک مرحلهٔ کامل آموزش را بساز"
+          },
+          {
+            "id": "train",
+            "title": "حلقهٔ Gradient Descent را پیاده‌سازی کن"
+          },
+          {
+            "id": "experiments",
+            "title": "تنظیم‌های مختلف آموزش را مقایسه کن"
+          },
+          {
+            "id": "visualize",
+            "title": "نمودار هزینه و پیش‌بینی مدل را آماده کن"
+          }
+        ],
+        "practice_skills": [
+          {
+            "task": "gradients",
+            "label": "گرادیان"
+          },
+          {
+            "task": "update",
+            "label": "به‌روزرسانی پارامترها"
+          },
+          {
+            "task": "one-step",
+            "label": "یک گام آموزش"
+          },
+          {
+            "task": "train",
+            "label": "حلقهٔ آموزش"
+          },
+          {
+            "task": "experiments",
+            "label": "مقایسهٔ تنظیم‌ها"
+          },
+          {
+            "task": "visualize",
+            "label": "نمایش و پیش‌بینی"
+          }
+        ],
+        "dashboard_art": "evaluation"
       }
     ],
     "home_description": "از فهم داده تا ساختن و ارزیابی مدل"
