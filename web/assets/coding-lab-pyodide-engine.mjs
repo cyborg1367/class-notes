@@ -99,7 +99,7 @@ export function createPyodideEngine({ load, emit }) {
         try { output(repr(result)); } finally { repr?.destroy?.(); }
       }
     } finally { result?.destroy?.(); }
-    if (d.type === 'run' && d.mission === 'linear-regression-v1' && loaded.has('matplotlib')) {
+    if (d.type === 'run' && ['linear-regression-v1','gradient-descent-v1'].includes(d.mission) && loaded.has('matplotlib')) {
       try {
         const image = await py.runPythonAsync(`
 import base64 as _b64, io as _io

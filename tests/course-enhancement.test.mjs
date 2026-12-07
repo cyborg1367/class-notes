@@ -45,7 +45,12 @@ test('Hydration, filters and authenticated receipts stay under one React owner',
  assert.ok(host.querySelector('.course-search-empty'));host.querySelector('.course-search-empty button').click();await tick();
  assert.equal(host.querySelectorAll('[data-course-lesson]').length,course.lessons.length);
  const select=host.querySelector('select');for(const option of select.options)option.removeAttribute('selected');select.querySelector('option[value="NumPy"]').selected=true;
- select.dispatchEvent(new window.Event('change',{bubbles:true}));await tick();assert.equal(host.querySelectorAll('[data-course-lesson]').length,2);
+ select.dispatchEvent(new window.Event('change',{bubbles:true}));await tick();
+ // The public catalog grows over time. Verify the exact filtered IDs, not a fixed count.
+ const expectedNumPyLessons=course.lessons.filter(lesson=>(lesson.tags||[]).some(tag=>tag.normalize('NFKC').trim().toLowerCase()==='numpy')).map(lesson=>lesson.id).sort();
+ assert.ok(expectedNumPyLessons.length>0,'The NumPy topic must have at least one lesson');
+ const visibleNumPyLessons=[...host.querySelectorAll('[data-course-lesson]')].map(card=>card.getAttribute('data-course-lesson')).sort();
+ assert.deepEqual(visibleNumPyLessons,expectedNumPyLessons);
  host.querySelector('.course-filter-meta button').click();await tick();
  channel.reset();await tick();
  assert.equal(host.querySelector('[data-course-results-link]'),null);

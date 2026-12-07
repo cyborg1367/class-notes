@@ -21,6 +21,11 @@ export const lessonPresentations: Readonly<Partial<Record<string, ThreeHighlight
     'باقیمانده اختلاف مقدار واقعی و پیش‌بینی‌شده است.',
     'MSE خطای مدل را به یک معیار عددی تبدیل می‌کند.',
   ],
+  'machine-learning/gradient-descent': [
+    'گرادیان جهت تغییر پارامترها را مشخص می‌کند.',
+    'نرخ یادگیری اندازهٔ تغییر را کنترل می‌کند.',
+    'با تکرار به‌روزرسانی‌ها، مدل را آموزش می‌دهیم.',
+  ],
 };
 export function presentationHighlights(id: string, authored: string[]) {
   const fallback: ThreeHighlights | null = authored.length === 3 ? [authored[0], authored[1], authored[2]] : null;

@@ -265,7 +265,7 @@ async function mount(root,options){
     if(data.type==='package-start'){controls('در حال آماده‌سازی '+packageTitle(data.name)+'…');return;}
     if(data.type==='package-done'){loadedPackages.add(data.name);controls(packageTitle(data.name)+' آماده شد.');return;}
     if(data.type==='preview'){void preview(data.value,data.request);return;}
-    if(data.type==='plot'&&missionId==='linear-regression-v1'&&phase==='running'){workspaceView.setPlot?.(data.base64);return;}
+    if(data.type==='plot'&&['linear-regression-v1','gradient-descent-v1'].includes(missionId)&&phase==='running'){workspaceView.setPlot?.(data.base64);return;}
     if(data.type==='ready'){
      clearTimeout(timer);basePackages.forEach(p=>loadedPackages.add(p));phase='ready';
      controls('Python آماده است.');
@@ -297,7 +297,7 @@ async function mount(root,options){
   layout.openConsole();
   if(type==='console')append('>>> '+code+'\n');else{workspaceView.clearOutput();workspaceView.setPlot?.(null);}
   phase='running';controls('در حال اجرا…');activeRequest=++request;
-  const runLimit=state.active===stages.length-1&&missionId==='linear-regression-v1'?30000:15000;
+  const runLimit=state.active===stages.length-1&&['linear-regression-v1','gradient-descent-v1'].includes(missionId)?30000:15000;
   timer=setTimeout(()=>{append('\n[Stopped: time limit]\n');fail('اجرا در مهلت مجاز متوقف شد؛ کدت را بررسی و محیط را دوباره فعال کن.')},runLimit);
   if(type==='run')referenceView.clearPreview();worker.postMessage({type,code,bootstrap:type==='console'?undefined:bootstrap,
    previewCode:type==='run'&&state.active>=(model.previewFromStage??4)?model.previewCode:undefined,mission:missionId,request:activeRequest});
